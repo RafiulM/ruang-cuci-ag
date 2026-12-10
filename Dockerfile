@@ -54,6 +54,12 @@ CMD ["node", "scripts/migrate.mjs"]
 
 # --- Runner: the app. Keep last so it stays the default build target ----------
 FROM runtime AS runner
+# Single-image hosts (e.g. Coolify's Dockerfile build pack) cannot run the
+# migrator target separately, so the app image carries the same migration files.
+# Run `node scripts/migrate.mjs` as the host's post-deployment command.
+COPY --from=deps --chown=node:node /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
+COPY --chown=node:node drizzle ./drizzle
+COPY --chown=node:node scripts ./scripts
 USER node
 EXPOSE 3000
 

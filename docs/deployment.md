@@ -27,7 +27,7 @@ Apply migrations once per release. `MIGRATION_DATABASE_URL` takes precedence onl
 
 ## Docker image
 
-`Dockerfile` builds two targets from one `next build`. The default `runner` target ships `.next/standalone`: a minimal server, the traced runtime files, and nothing else. The `migrator` target adds `drizzle-orm` and the committed SQL so a release can migrate before the new app starts.
+`Dockerfile` builds two targets from one `next build`. The default `runner` target ships `.next/standalone` along with `drizzle-orm`, `drizzle/`, and `scripts/` so single-image hosts (such as Coolify) automatically apply committed PostgreSQL migrations via `node scripts/migrate.mjs` on startup before launching `node server.js`. Set `SKIP_MIGRATE_ON_START=1` on the app container if you prefer to run the dedicated `migrator` target once per release before starting multiple replicas.
 
 ```sh
 docker build -t my-app .

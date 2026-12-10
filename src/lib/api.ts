@@ -16,6 +16,44 @@ export class ApiError extends Error {
 
 type Session = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
 
+function toErrorResponse(error: unknown): Response {
+  if (error instanceof ApiError) {
+    return Response.json(
+      { error: { code: error.code, message: error.message } },
+      { status: error.status },
+    );
+  }
+  if (error instanceof ZodError) {
+    return Response.json(
+      {
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Check the supplied fields.",
+          details: error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+      },
+      { status: 422 },
+    );
+  }
+  // Do not return database errors, connection strings, or private values to clients.
+  console.error(
+    "Unexpected API failure:",
+    error instanceof Error ? error.name : "UnknownError",
+  );
+  return Response.json(
+    {
+      error: {
+        code: "INTERNAL_ERROR",
+        message: "Something went wrong. Try again.",
+      },
+    },
+    { status: 500 },
+  );
+}
+
 // Shared HTTP concerns only. Domain rules and Drizzle queries live in services.
 export async function withApiSession(
   request: Request,
@@ -44,41 +82,23 @@ export async function withApiSession(
     }
     response = await handler(session);
   } catch (error) {
-    if (error instanceof ApiError) {
-      response = Response.json(
-        { error: { code: error.code, message: error.message } },
-        { status: error.status },
-      );
-    } else if (error instanceof ZodError) {
-      response = Response.json(
-        {
-          error: {
-            code: "VALIDATION_ERROR",
-            message: "Check the supplied fields.",
-            details: error.issues.map((issue) => ({
-              field: issue.path.join("."),
-              message: issue.message,
-            })),
-          },
-        },
-        { status: 422 },
-      );
-    } else {
-      // Do not return database errors, connection strings, or private values to clients.
-      console.error(
-        "Unexpected API failure:",
-        error instanceof Error ? error.name : "UnknownError",
-      );
-      response = Response.json(
-        {
-          error: {
-            code: "INTERNAL_ERROR",
-            message: "Something went wrong. Try again.",
-          },
-        },
-        { status: 500 },
-      );
-    }
+    response = toErrorResponse(error);
+  }
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
+// Public read-only endpoints (such as customer order tracking) share the same
+// error formatting and private no-store cache headers without requiring a session.
+export async function withPublicApi(
+  _request: Request,
+  handler: () => Promise<Response>,
+) {
+  let response: Response;
+  try {
+    response = await handler();
+  } catch (error) {
+    response = toErrorResponse(error);
   }
   response.headers.set("Cache-Control", "private, no-store");
   return response;

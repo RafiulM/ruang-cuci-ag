@@ -78,32 +78,24 @@ test("auth rejects cross-origin requests and invalid signup data", async ({
   expect(invalid.status()).toBeLessThan(500);
 });
 
-test("welcome and auth pages fit a narrow screen and prompt copying works", async ({
+test("landing and auth pages fit a narrow screen and link to sign-up", async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "A small base. A world of ideas." }),
+    page.getByRole("heading", {
+      name: "Catatan laundry rapi, pelanggan tak perlu bolak-balik bertanya.",
+    }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Copy prompt" }).click();
-  await expect(
-    page.getByRole("button", { name: "Copied", exact: true }),
-  ).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "Read AGENTS.md",
-  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await page
-    .getByRole("link", { name: "Create an account", exact: true })
-    .click();
+  await page.getByRole("link", { name: "Buka Dashboard Staff" }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   expect(
     await page.evaluate(

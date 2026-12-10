@@ -12,6 +12,7 @@ import {
   History,
   Inbox,
   LayoutList,
+  LoaderCircle,
   Menu,
   Minus,
   PackageCheck,
@@ -19,7 +20,6 @@ import {
   Printer,
   ScanSearch,
   Search,
-  ShieldAlert,
   Store,
   Ticket,
   Users,
@@ -46,33 +46,39 @@ interface StatusStage {
   icon: typeof Inbox;
 }
 
-interface SampleOrder {
-  id: string;
+interface PublicTrackedResult {
   orderCode: string;
   invoiceNumber: string;
-  customerName: string;
-  phone: string;
-  serviceName: string;
-  qtyLabel: string;
+  status: string;
+  intakeDate: string;
+  estimatedDone: string | null;
   totalAmount: number;
-  statusIndex: number;
   paymentStatus: "belum_lunas" | "lunas";
-  paymentMethod: string | null;
-  estimatedDone: string;
-  note: string;
-  lastUpdated: string;
+  items: Array<{
+    serviceName: string;
+    unit: string;
+    qty: number;
+    subtotal: number;
+  }>;
+  statusHistory: Array<{
+    status: string;
+    createdAt: string;
+  }>;
 }
 
-interface ServiceItem {
+export interface LandingServiceItem {
   id: string;
   name: string;
   unit: "kg" | "pcs";
   price: number;
   estimatedDays: number;
-  step: number;
-  min: number;
-  defaultQty: number;
-  estimateDateLabel: string;
+}
+
+export interface LandingOutletInfo {
+  name: string;
+  address: string;
+  phone: string;
+  invoiceFooter: string | null;
 }
 
 const MOTION_SCENE_IDS: SceneId[] = ["intake", "status", "invoice", "track"];
@@ -144,104 +150,6 @@ const STATUS_STAGES: StatusStage[] = [
   },
 ];
 
-const INITIAL_ORDERS: SampleOrder[] = [
-  {
-    id: "ord-1",
-    orderCode: "LDY-240612-001",
-    invoiceNumber: "INV-240612-001",
-    customerName: "Sari Wulandari",
-    phone: "0812-3456-7890",
-    serviceName: "Cuci Kering Setrika",
-    qtyLabel: "3,5 kg",
-    totalAmount: 28000,
-    statusIndex: 3,
-    paymentStatus: "belum_lunas",
-    paymentMethod: null,
-    estimatedDone: "12 Jun, 17:00",
-    note: "Pewangi lembut, lipat rapi",
-    lastUpdated: "12 Jun, 14:20 • Dina",
-  },
-  {
-    id: "ord-2",
-    orderCode: "LDY-240612-002",
-    invoiceNumber: "INV-240612-002",
-    customerName: "Budi Santoso",
-    phone: "0813-9876-5432",
-    serviceName: "Cuci Setrika Express",
-    qtyLabel: "2,0 kg",
-    totalAmount: 24000,
-    statusIndex: 1,
-    paymentStatus: "lunas",
-    paymentMethod: "Transfer",
-    estimatedDone: "13 Jun, 10:00",
-    note: "Jangan pakai pewangi",
-    lastUpdated: "12 Jun, 11:05 • Dina",
-  },
-  {
-    id: "ord-3",
-    orderCode: "LDY-240612-003",
-    invoiceNumber: "INV-240612-003",
-    customerName: "Rina Kusuma",
-    phone: "0857-2233-4411",
-    serviceName: "Bed Cover Besar",
-    qtyLabel: "1 pcs",
-    totalAmount: 25000,
-    statusIndex: 2,
-    paymentStatus: "belum_lunas",
-    paymentMethod: null,
-    estimatedDone: "13 Jun, 16:00",
-    note: "Periksa noda di ujung selimut",
-    lastUpdated: "12 Jun, 13:10 • Dina",
-  },
-];
-
-const SERVICES_CATALOG: ServiceItem[] = [
-  {
-    id: "svc-cks",
-    name: "Cuci Kering Setrika",
-    unit: "kg",
-    price: 8000,
-    estimatedDays: 2,
-    step: 0.5,
-    min: 1,
-    defaultQty: 3.5,
-    estimateDateLabel: "14 Jun, 17:00",
-  },
-  {
-    id: "svc-express",
-    name: "Cuci Setrika Express",
-    unit: "kg",
-    price: 12000,
-    estimatedDays: 1,
-    step: 0.5,
-    min: 1,
-    defaultQty: 2,
-    estimateDateLabel: "13 Jun, 17:00",
-  },
-  {
-    id: "svc-lipat",
-    name: "Cuci Lipat Reguler",
-    unit: "kg",
-    price: 6000,
-    estimatedDays: 2,
-    step: 0.5,
-    min: 1,
-    defaultQty: 4,
-    estimateDateLabel: "14 Jun, 17:00",
-  },
-  {
-    id: "svc-bedcover",
-    name: "Bed Cover Besar",
-    unit: "pcs",
-    price: 25000,
-    estimatedDays: 3,
-    step: 1,
-    min: 1,
-    defaultQty: 1,
-    estimateDateLabel: "15 Jun, 17:00",
-  },
-];
-
 const NOTE_PRESETS = [
   { id: "note-none", label: "Tanpa catatan khusus", text: "" },
   { id: "note-fragrance", label: "Tanpa pewangi", text: "Jangan pakai pewangi" },
@@ -252,6 +160,33 @@ const NOTE_PRESETS = [
   },
 ];
 
+function formatEstimateFromDays(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatDateTimeId(iso: string | null | undefined): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}
+
+function getStageIndexFromStatus(status: string): number {
+  const idx = STATUS_STAGES.findIndex((s) => s.id === status);
+  return idx >= 0 ? idx : 0;
+}
+
 function formatRupiah(amount: number): string {
   return "Rp " + Math.round(amount).toLocaleString("id-ID");
 }
@@ -261,10 +196,6 @@ function formatQty(value: number, unit: "kg" | "pcs"): string {
     return `${Math.round(value)} pcs`;
   }
   return `${Number(value).toFixed(1).replace(".", ",")} kg`;
-}
-
-function normalizePhone(raw: string): string {
-  return raw.replace(/[^0-9]/g, "");
 }
 
 function StatusBadge({ statusIndex }: { statusIndex: number }) {
@@ -1250,7 +1181,15 @@ function HeroMotionGraphic({
   );
 }
 
-export function LandingPage({ signedIn }: { signedIn: boolean }) {
+export function LandingPage({
+  signedIn,
+  outlet,
+  services,
+}: {
+  signedIn: boolean;
+  outlet: LandingOutletInfo;
+  services: LandingServiceItem[];
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [activeMotionIndex, setActiveMotionIndex] = useState(0);
@@ -1258,18 +1197,23 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
 
   const [activeStageIndex, setActiveStageIndex] = useState(3);
 
-  const [selectedServiceId, setSelectedServiceId] = useState(SERVICES_CATALOG[0].id);
-  const [calcQty, setCalcQty] = useState(SERVICES_CATALOG[0].defaultQty);
+  const [selectedServiceId, setSelectedServiceId] = useState(
+    services[0]?.id ?? "",
+  );
+  const [calcQty, setCalcQty] = useState(
+    services[0]?.unit === "pcs" ? 1 : 3,
+  );
   const [calcNoteId, setCalcNoteId] = useState(NOTE_PRESETS[1].id);
   const [invoicePayMode, setInvoicePayMode] = useState<PayMode>("belum_lunas");
   const [printFeedback, setPrintFeedback] = useState(false);
 
-  const [trackCode, setTrackCode] = useState("LDY-240612-001");
-  const [trackPhone, setTrackPhone] = useState("0812-3456-7890");
-  const [submittedQuery, setSubmittedQuery] = useState({
-    code: "LDY-240612-001",
-    phone: "0812-3456-7890",
-  });
+  const [trackCode, setTrackCode] = useState("");
+  const [trackPhone, setTrackPhone] = useState("");
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [hasTracked, setHasTracked] = useState(false);
+  const [trackError, setTrackError] = useState("");
+  const [trackedOrder, setTrackedOrder] =
+    useState<PublicTrackedResult | null>(null);
 
   const trackCodeInputRef = useRef<HTMLInputElement>(null);
   const trackCodeId = useId();
@@ -1302,9 +1246,15 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
   }, [mobileMenuOpen]);
 
   const selectedService = useMemo(
-    () => SERVICES_CATALOG.find((svc) => svc.id === selectedServiceId) || SERVICES_CATALOG[0],
-    [selectedServiceId],
+    () =>
+      services.find((svc) => svc.id === selectedServiceId) ??
+      services[0] ??
+      null,
+    [services, selectedServiceId],
   );
+
+  const serviceStep = selectedService?.unit === "pcs" ? 1 : 0.5;
+  const serviceMin = selectedService?.unit === "pcs" ? 1 : 0.5;
 
   const selectedNote = useMemo(
     () => NOTE_PRESETS.find((item) => item.id === calcNoteId) || NOTE_PRESETS[0],
@@ -1312,50 +1262,71 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
   );
 
   const calcTotal = useMemo(() => {
-    const safeQty = Number.isFinite(calcQty) && calcQty > 0 ? calcQty : selectedService.min;
+    if (!selectedService) return 0;
+    const safeQty =
+      Number.isFinite(calcQty) && calcQty > 0 ? calcQty : serviceMin;
     return Math.round(safeQty * selectedService.price);
-  }, [calcQty, selectedService]);
-
-  const trackedOrder = useMemo(() => {
-    const cleanCode = submittedQuery.code.trim().toUpperCase();
-    const cleanPhone = normalizePhone(submittedQuery.phone);
-    if (!cleanCode || !cleanPhone) return null;
-    return (
-      INITIAL_ORDERS.find(
-        (item) =>
-          item.orderCode.toUpperCase() === cleanCode &&
-          normalizePhone(item.phone) === cleanPhone,
-      ) || null
-    );
-  }, [submittedQuery]);
+  }, [calcQty, selectedService, serviceMin]);
 
   const activeStage = STATUS_STAGES[activeStageIndex] || STATUS_STAGES[0];
 
-  function handleSelectService(service: ServiceItem) {
+  function handleSelectService(service: LandingServiceItem) {
     setSelectedServiceId(service.id);
-    setCalcQty(service.defaultQty);
+    setCalcQty(service.unit === "pcs" ? 1 : 3);
     setPrintFeedback(false);
   }
 
   function handleStepQty(delta: number) {
     setCalcQty((prev) => {
       const next = Number((prev + delta).toFixed(1));
-      if (next < selectedService.min) return selectedService.min;
+      if (next < serviceMin) return serviceMin;
       if (next > 50) return 50;
       return next;
     });
     setPrintFeedback(false);
   }
 
-  function handleTrackSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleTrackSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmittedQuery({ code: trackCode, phone: trackPhone });
-  }
+    if (trackingLoading) return;
+    const cleanCode = trackCode.trim();
+    const cleanPhone = trackPhone.trim();
+    if (!cleanCode || !cleanPhone) {
+      setHasTracked(true);
+      setTrackedOrder(null);
+      setTrackError(
+        "Masukkan kode pesanan (atau nomor invoice) dan nomor HP terdaftar.",
+      );
+      return;
+    }
 
-  function handleQuickFillTracker(code: string, phone: string) {
-    setTrackCode(code);
-    setTrackPhone(phone);
-    setSubmittedQuery({ code, phone });
+    setTrackingLoading(true);
+    setTrackError("");
+    try {
+      const res = await fetch("/api/tracking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: cleanCode, phone: cleanPhone }),
+      });
+      const body = await res.json().catch(() => null);
+      setHasTracked(true);
+      if (!res.ok) {
+        setTrackedOrder(null);
+        setTrackError(
+          res.status === 404
+            ? "Pesanan tidak ditemukan. Pastikan kode pesanan (atau nomor invoice) dan nomor HP sesuai dengan yang dicatat outlet."
+            : body?.error?.message || "Gagal memeriksa status pesanan.",
+        );
+        return;
+      }
+      setTrackedOrder(body.data as PublicTrackedResult);
+    } catch {
+      setHasTracked(true);
+      setTrackedOrder(null);
+      setTrackError("Tidak dapat menghubungi server. Coba lagi nanti.");
+    } finally {
+      setTrackingLoading(false);
+    }
   }
 
   function handleJumpToTracker() {
@@ -1366,8 +1337,8 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
     }
   }
 
-  const dashboardHref = signedIn ? "/app" : "/sign-up";
-  const signInHref = signedIn ? "/app" : "/sign-in";
+  const dashboardHref = signedIn ? "/dashboard" : "/sign-up";
+  const signInHref = signedIn ? "/dashboard" : "/login";
 
   return (
     <div
@@ -1413,10 +1384,10 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           </nav>
 
           <div className="rc-header-actions" data-node-id="landing.header-actions">
-            <a href="#lacak-demo" className="rc-btn rc-btn-secondary" data-action="open-customer-tracker">
+            <Link href="/lacak" className="rc-btn rc-btn-secondary" data-action="open-customer-tracker">
               <Search size={15} aria-hidden="true" />
               Lacak Cucian
-            </a>
+            </Link>
             <Link href={signInHref} className="rc-btn rc-btn-primary" data-action="open-staff-login">
               {signedIn ? "Dashboard Staff" : "Masuk Staff"}
               <ArrowRight size={15} aria-hidden="true" />
@@ -1470,14 +1441,14 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
               gap: "var(--space-3)",
             }}
           >
-            <a
-              href="#lacak-demo"
+            <Link
+              href="/lacak"
               className="rc-btn rc-btn-secondary"
               data-action="mobile-open-tracker"
               onClick={() => setMobileMenuOpen(false)}
             >
               Lacak Cucian
-            </a>
+            </Link>
             <Link
               href={signInHref}
               className="rc-btn rc-btn-primary"
@@ -2023,6 +1994,49 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
               </p>
             </div>
 
+            {services.length === 0 || !selectedService ? (
+              <div
+                style={{
+                  backgroundColor: "var(--color-surface-elevated)",
+                  border: "1px solid var(--color-border)",
+                  borderRadius: "var(--radius-xl)",
+                  padding: "var(--space-8)",
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "var(--space-3)",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: "var(--text-xl)",
+                    fontWeight: "var(--weight-semibold)",
+                  }}
+                >
+                  Katalog layanan outlet belum diisi
+                </div>
+                <p
+                  style={{
+                    margin: "var(--space-0)",
+                    fontSize: "var(--text-sm)",
+                    color: "var(--color-text-secondary)",
+                    maxWidth: "46ch",
+                    lineHeight: "var(--leading-normal)",
+                  }}
+                >
+                  Masuk sebagai staff dan tambahkan layanan kiloan maupun satuan di menu Layanan &amp; Tarif agar kalkulator tarif di halaman ini otomatis menampilkan harga outlet Anda.
+                </p>
+                <Link
+                  href={signedIn ? "/layanan" : "/login"}
+                  className="rc-btn rc-btn-primary"
+                >
+                  {signedIn ? "Atur Layanan & Tarif" : "Masuk Staff untuk Atur Tarif"}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            ) : (
             <div className="rc-calc-grid">
               <div
                 data-node-id="landing.calculator-controls"
@@ -2040,7 +2054,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                     Pilih layanan outlet
                   </div>
                   <div className="rc-service-grid">
-                    {SERVICES_CATALOG.map((service) => {
+                    {services.map((service) => {
                       const isSelected = service.id === selectedService.id;
                       return (
                         <button
@@ -2100,8 +2114,8 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                       className="rc-icon-btn"
                       aria-label="Kurangi jumlah"
                       data-action="decrement-qty"
-                      disabled={calcQty <= selectedService.min}
-                      onClick={() => handleStepQty(-selectedService.step)}
+                      disabled={calcQty <= serviceMin}
+                      onClick={() => handleStepQty(-serviceStep)}
                     >
                       <Minus size={16} aria-hidden="true" />
                     </button>
@@ -2109,9 +2123,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                       id={calcQtyId}
                       type="number"
                       className="rc-input rc-tabular"
-                      min={selectedService.min}
+                      min={serviceMin}
                       max={50}
-                      step={selectedService.step}
+                      step={serviceStep}
                       value={calcQty}
                       onChange={(event) => {
                         const parsed = parseFloat(event.target.value);
@@ -2133,7 +2147,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                       aria-label="Tambah jumlah"
                       data-action="increment-qty"
                       disabled={calcQty >= 50}
-                      onClick={() => handleStepQty(selectedService.step)}
+                      onClick={() => handleStepQty(serviceStep)}
                     >
                       <Plus size={16} aria-hidden="true" />
                     </button>
@@ -2233,7 +2247,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                         color: "var(--color-text)",
                       }}
                     >
-                      Outlet Melati Laundry
+                      {outlet.name || "Ruang Cuci"}
                     </div>
                     <div
                       style={{
@@ -2242,11 +2256,15 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                         lineHeight: "var(--leading-snug)",
                       }}
                     >
-                      <span>Jl. Anggrek No. 14</span>
-                      <span aria-hidden="true"> • </span>
-                      <span className="rc-tabular" style={{ whiteSpace: "nowrap" }}>
-                        0811-2233-4455
-                      </span>
+                      <span>{outlet.address || "Outlet Laundry Kiloan"}</span>
+                      {outlet.phone ? (
+                        <>
+                          <span aria-hidden="true"> • </span>
+                          <span className="rc-tabular" style={{ whiteSpace: "nowrap" }}>
+                            {outlet.phone}
+                          </span>
+                        </>
+                      ) : null}
                     </div>
                   </div>
                   <PaymentBadge
@@ -2281,7 +2299,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                         color: "var(--color-text)",
                       }}
                     >
-                      INV-240612-004
+                      INV-OTOMATIS
                     </div>
                   </div>
                   <div>
@@ -2293,19 +2311,19 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                         color: "var(--color-primary-text)",
                       }}
                     >
-                      LDY-240612-004
+                      LDY-OTOMATIS
                     </div>
                   </div>
                   <div>
-                    <div style={{ color: "var(--color-text-muted)" }}>Tanggal Masuk</div>
+                    <div style={{ color: "var(--color-text-muted)" }}>Lama Pengerjaan</div>
                     <div style={{ fontWeight: "var(--weight-medium)", color: "var(--color-text)" }}>
-                      12 Jun, 14:30
+                      {selectedService.estimatedDays} hari
                     </div>
                   </div>
                   <div>
                     <div style={{ color: "var(--color-text-muted)" }}>Estimasi Selesai</div>
                     <div style={{ fontWeight: "var(--weight-medium)", color: "var(--color-text)" }}>
-                      {selectedService.estimateDateLabel}
+                      {formatEstimateFromDays(selectedService.estimatedDays)}
                     </div>
                   </div>
                 </div>
@@ -2419,18 +2437,17 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                   }}
                 >
                   <span style={{ fontSize: "var(--text-xs)", color: "var(--color-text-muted)" }}>
-                    Terima kasih telah mempercayakan cucian Anda.
+                    {outlet.invoiceFooter || "Terima kasih telah mempercayakan cucian Anda."}
                   </span>
 
-                  <button
-                    type="button"
+                  <Link
+                    href={signedIn ? "/cucian-baru" : "/login"}
                     className="rc-btn rc-btn-secondary rc-btn-sm"
                     data-action="simulate-print-invoice"
-                    onClick={() => setPrintFeedback(true)}
                   >
                     <Printer size={14} aria-hidden="true" />
-                    Cetak / PDF
-                  </button>
+                    Buat Nota Asli
+                  </Link>
                 </div>
 
                 {printFeedback ? (
@@ -2451,12 +2468,13 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                   >
                     <FileCheck2 size={15} aria-hidden="true" />
                     <span>
-                      Invoice INV-240612-004 siap dicetak dari browser atau dibagikan sebagai PDF.
+                      Simulasi estimasi siap dicatat di menu Cucian Baru.
                     </span>
                   </div>
                 ) : null}
               </div>
             </div>
+            )}
           </div>
         </section>
 
@@ -2501,7 +2519,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "var(--space-2)",
+                  gap: "var(--space-3)",
                   paddingTop: "var(--space-2)",
                 }}
                 data-node-id="landing.tracker-presets"
@@ -2513,58 +2531,28 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                     color: "var(--color-primary-inverse)",
                   }}
                 >
-                  Coba contoh pencarian langsung:
+                  Terhubung langsung ke data pesanan outlet:
                 </span>
-
-                <button
-                  type="button"
-                  className="rc-chip"
-                  data-action="preset-track-order-1"
-                  onClick={() => handleQuickFillTracker("LDY-240612-001", "0812-3456-7890")}
+                <p
+                  style={{
+                    margin: "var(--space-0)",
+                    fontSize: "var(--text-sm)",
+                    lineHeight: "var(--leading-normal)",
+                    color: "var(--color-text-inverse-muted)",
+                  }}
                 >
-                  <Ticket size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
-                  <span className="rc-preset-text">
-                    <span className="rc-tabular" style={{ fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>
-                      LDY-240612-001
-                    </span>
-                    <span style={{ color: "var(--color-text-inverse-muted)" }}>
-                      Sari Wulandari ·{" "}
-                      <span className="rc-tabular" style={{ whiteSpace: "nowrap" }}>
-                        0812-3456-7890
-                      </span>
-                    </span>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  className="rc-chip"
-                  data-action="preset-track-order-2"
-                  onClick={() => handleQuickFillTracker("LDY-240612-002", "0813-9876-5432")}
-                >
-                  <Ticket size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
-                  <span className="rc-preset-text">
-                    <span className="rc-tabular" style={{ fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }}>
-                      LDY-240612-002
-                    </span>
-                    <span style={{ color: "var(--color-text-inverse-muted)" }}>
-                      Budi Santoso ·{" "}
-                      <span className="rc-tabular" style={{ whiteSpace: "nowrap" }}>
-                        0813-9876-5432
-                      </span>
-                    </span>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  className="rc-chip"
-                  data-action="preset-track-invalid"
-                  onClick={() => handleQuickFillTracker("LDY-240612-999", "0812-0000-0000")}
-                >
-                  <ShieldAlert size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
-                  <span>Uji validasi saat kode &amp; nomor HP tidak cocok</span>
-                </button>
+                  Mendukung kode pesanan (<span style={{ fontFamily: "var(--font-mono)" }}>LDY-…</span>) maupun nomor invoice (<span style={{ fontFamily: "var(--font-mono)" }}>INV-…</span>) yang tertera pada nota cucian Anda.
+                </p>
+                <div>
+                  <Link
+                    href="/lacak"
+                    className="rc-chip"
+                    data-action="open-dedicated-lacak"
+                  >
+                    <Ticket size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
+                    <span>Buka halaman lacak penuh (/lacak) →</span>
+                  </Link>
+                </div>
               </div>
             </div>
 
@@ -2644,18 +2632,41 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                     gap: "var(--space-3)",
                   }}
                 >
-                  <button type="submit" className="rc-btn rc-btn-primary" data-action="submit-track-order">
-                    <Search size={15} aria-hidden="true" />
-                    Cek Status Cucian
+                  <button
+                    type="submit"
+                    disabled={trackingLoading}
+                    className="rc-btn rc-btn-primary"
+                    data-action="submit-track-order"
+                  >
+                    {trackingLoading ? (
+                      <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Search size={15} aria-hidden="true" />
+                    )}
+                    {trackingLoading ? "Mencari…" : "Cek Status Cucian"}
                   </button>
-                  <Link href={dashboardHref} className="rc-nav-link" data-action="open-full-tracker-page">
-                    {signedIn ? "Buka dashboard outlet →" : "Buat akun staff →"}
+                  <Link href="/lacak" className="rc-nav-link" data-action="open-full-tracker-page">
+                    Halaman lacak penuh →
                   </Link>
                 </div>
               </form>
 
               <div aria-live="polite" style={{ paddingTop: "var(--space-5)" }} data-node-id="landing.tracker-result">
-                {trackedOrder ? (
+                {!hasTracked ? (
+                  <div
+                    style={{
+                      padding: "var(--space-4)",
+                      borderRadius: "var(--radius-md)",
+                      backgroundColor: "var(--color-bg)",
+                      border: "1px solid var(--color-border)",
+                      color: "var(--color-text-secondary)",
+                      fontSize: "var(--text-xs)",
+                      lineHeight: "var(--leading-normal)",
+                    }}
+                  >
+                    Masukkan kode pesanan (atau nomor invoice) dan nomor HP Anda lalu klik <strong>Cek Status Cucian</strong> untuk menarik data langsung dari sistem outlet.
+                  </div>
+                ) : trackedOrder ? (
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                     <div
                       style={{
@@ -2679,13 +2690,13 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                           {trackedOrder.orderCode} • {trackedOrder.invoiceNumber}
                         </div>
                         <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text-muted)" }}>
-                          Estimasi selesai: {trackedOrder.estimatedDone}
+                          Estimasi selesai: {formatDateTimeId(trackedOrder.estimatedDone)}
                         </div>
                       </div>
-                      <StatusBadge statusIndex={trackedOrder.statusIndex} />
+                      <StatusBadge statusIndex={getStageIndexFromStatus(trackedOrder.status)} />
                     </div>
 
-                    <ProgressTrack currentIndex={trackedOrder.statusIndex} />
+                    <ProgressTrack currentIndex={getStageIndexFromStatus(trackedOrder.status)} />
 
                     <div
                       style={{
@@ -2708,10 +2719,15 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                             color: "var(--color-text)",
                           }}
                         >
-                          {trackedOrder.serviceName} ({trackedOrder.qtyLabel})
+                          {trackedOrder.items
+                            .map(
+                              (item) =>
+                                `${item.serviceName} (${formatQty(item.qty, item.unit === "pcs" ? "pcs" : "kg")})`,
+                            )
+                            .join(", ")}
                         </div>
                         <div style={{ fontSize: "var(--text-xs)", color: "var(--color-text-muted)" }}>
-                          Pembaruan terakhir: {trackedOrder.lastUpdated}
+                          Masuk: {formatDateTimeId(trackedOrder.intakeDate)}
                         </div>
                       </div>
 
@@ -2736,7 +2752,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                         </span>
                         <PaymentBadge
                           status={trackedOrder.paymentStatus}
-                          method={trackedOrder.paymentMethod}
+                          method={null}
                         />
                       </div>
                     </div>
@@ -2760,7 +2776,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                         Pesanan tidak ditemukan
                       </span>
                       <span style={{ fontSize: "var(--text-xs)", lineHeight: "var(--leading-normal)" }}>
-                        Pastikan kode pesanan dan nomor HP sesuai dengan yang dicatat outlet. Pilih salah satu contoh di sebelah kiri untuk melihat hasil pelacakan aktif.
+                        {trackError || "Pastikan kode pesanan dan nomor HP sesuai dengan yang dicatat outlet."}
                       </span>
                     </div>
                   </div>
@@ -2964,9 +2980,9 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
                   {signedIn ? "Buka Dashboard Staff" : "Buat Akun Staff"}
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-                <a href="#lacak-demo" className="rc-btn rc-btn-secondary" data-action="footer-open-customer-tracker">
-                  Coba Lacak Pesanan
-                </a>
+                <Link href="/lacak" className="rc-btn rc-btn-secondary" data-action="footer-open-customer-tracker">
+                  Buka Halaman Lacak
+                </Link>
               </div>
             </div>
           </div>
@@ -3027,18 +3043,18 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
               >
                 Akses Aplikasi
               </div>
-              <Link href="/app" className="rc-footer-link">
+              <Link href="/dashboard" className="rc-footer-link">
                 Dashboard Staff
               </Link>
-              <Link href="/sign-in" className="rc-footer-link">
+              <Link href="/login" className="rc-footer-link">
                 Masuk Akun Staff
               </Link>
               <Link href="/sign-up" className="rc-footer-link">
                 Buat Akun Staff
               </Link>
-              <a href="#lacak-demo" className="rc-footer-link">
+              <Link href="/lacak" className="rc-footer-link">
                 Lacak Pesanan Pelanggan
-              </a>
+              </Link>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>

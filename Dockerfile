@@ -55,8 +55,9 @@ CMD ["node", "scripts/migrate.mjs"]
 # --- Runner: the app. Keep last so it stays the default build target ----------
 FROM runtime AS runner
 # Single-image hosts (e.g. Coolify's Dockerfile build pack) cannot run the
-# migrator target separately, so the app image carries the same migration files.
-# Run `node scripts/migrate.mjs` as the host's post-deployment command.
+# migrator target separately, so the app image carries the migration files and
+# applies committed SQL automatically on startup before starting Next.js.
+# Set SKIP_MIGRATE_ON_START=1 if you run the separate `migrator` target first.
 COPY --from=deps --chown=node:node /app/node_modules/drizzle-orm ./node_modules/drizzle-orm
 COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node scripts ./scripts
@@ -64,7 +65,7 @@ USER node
 EXPOSE 3000
 
 # Liveness only: a static asset, so a database outage does not restart the app.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 CMD \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD \
   node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/icon.svg').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "if [ \"${SKIP_MIGRATE_ON_START:-0}\" != \"1\" ]; then node scripts/migrate.mjs; fi && exec node server.js"]

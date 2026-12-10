@@ -1,0 +1,88 @@
+{
+  "name": "Ruang Cuci",
+  "plan": "54c7b04e-6824-4e89-9dc9-180be2b2e2c6",
+  "code": "ruang-cuci",
+  "pages": [
+    {
+      "id": "landing",
+      "name": "Landing Page",
+      "route": "/",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/landing.page.jsx"
+    },
+    {
+      "id": "login",
+      "name": "Login Staff",
+      "route": "/login",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/login.page.jsx"
+    },
+    {
+      "id": "lacak",
+      "name": "Lacak Pesanan Pelanggan",
+      "route": "/lacak",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/lacak.page.jsx"
+    },
+    {
+      "id": "dashboard",
+      "name": "Dashboard Cucian Masuk",
+      "route": "/dashboard",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/dashboard.page.jsx"
+    },
+    {
+      "id": "cucian-baru",
+      "name": "Catat Cucian Baru",
+      "route": "/cucian-baru",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/cucian-baru.page.jsx"
+    },
+    {
+      "id": "pesanan",
+      "name": "Detail Pesanan & Invoice",
+      "route": "/pesanan",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/pesanan.page.jsx"
+    },
+    {
+      "id": "pelanggan",
+      "name": "Data Pelanggan",
+      "route": "/pelanggan",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/pelanggan.page.jsx"
+    },
+    {
+      "id": "layanan",
+      "name": "Layanan & Tarif",
+      "route": "/layanan",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/layanan.page.jsx"
+    },
+    {
+      "id": "laporan",
+      "name": "Riwayat & Laporan",
+      "route": "/laporan",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/laporan.page.jsx"
+    },
+    {
+      "id": "pengaturan",
+      "name": "Pengaturan Outlet",
+      "route": "/pengaturan",
+      "width": 1440,
+      "height": 900,
+      "file": "src/pages/pengaturan.page.jsx"
+    }
+  ],
+  "pulledAt": "2026-12-10T14:57:54.253Z"
+}

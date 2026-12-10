@@ -26,36 +26,104 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 :root {
   --radius: 0.75rem;
-  --background: #fafafa;
-  --foreground: #191919;
-  --card: #ffffff;
-  --card-foreground: #191919;
-  --primary: #bb371e;
-  --primary-foreground: #ffffff;
-  --secondary: #f0f0ef;
-  --muted: #f4f4f3;
-  --muted-foreground: #656561;
-  --border: #e4e4e1;
-  --destructive: #b91c1c;
+  --background: #FAF9F5;
+  --foreground: #162334;
+  --card: #FFFFFF;
+  --card-foreground: #162334;
+  --primary: #0F5E6B;
+  --primary-foreground: #FAF9F5;
+  --secondary: #F2EFE8;
+  --muted: #EAE5DA;
+  --muted-foreground: #516175;
+  --border: #DDD7C9;
+  --destructive: #B4232C;
+
+  /* Ruang Cuci Design System Tokens */
+  --color-bg: #FAF9F5;
+  --color-surface: #F2EFE8;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-subtle: #EAE5DA;
+  --color-ink: #162334;
+  --color-ink-soft: #1F3047;
+  --color-text: #162334;
+  --color-text-secondary: #3D4E63;
+  --color-text-muted: #516175;
+  --color-text-inverse: #FAF9F5;
+  --color-text-inverse-muted: #C3D1E0;
+  --color-border-strong: #BFB6A4;
+  --color-border-inverse: #324A68;
+  --color-primary-hover: #0A4A55;
+  --color-primary-soft: #E3F2F4;
+  --color-primary-text: #0A4A55;
+  --color-primary-inverse: #6ED4DF;
+  --color-accent-warm: #B84F18;
+  --color-accent-hover: #963E10;
+  --color-accent-soft: #FBECE2;
+  --color-accent-text: #8A370D;
+  --color-success: #156847;
+  --color-success-soft: #E4F4EC;
+  --color-success-text: #105238;
+  --color-danger: #B4232C;
+  --color-danger-soft: #FDECEC;
+  --color-danger-text: #8C1B22;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.625rem;
+  --text-5xl: 3.375rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-tight: 1.12;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+  --tracking-tight: -0.03em;
+  --tracking-snug: -0.015em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em;
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --radius-xs: 4px;
+  --radius-pill: 9999px;
+  --container-max: 1200px;
+  --container-narrow: 760px;
 }
 
 .dark {
-  --background: #161616;
-  --foreground: #f5f5f4;
-  --card: #202020;
-  --card-foreground: #f5f5f4;
-  --primary: #fb846b;
-  --primary-foreground: #29100a;
-  --secondary: #2d2d2b;
-  --muted: #252525;
-  --muted-foreground: #b0b0aa;
-  --border: #3b3b37;
+  --background: #162334;
+  --foreground: #FAF9F5;
+  --card: #1F3047;
+  --card-foreground: #FAF9F5;
+  --primary: #6ED4DF;
+  --primary-foreground: #162334;
+  --secondary: #24364E;
+  --muted: #1F3047;
+  --muted-foreground: #C3D1E0;
+  --border: #324A68;
   --destructive: #ff8a8a;
 }
 
@@ -78,6 +146,7 @@
     cursor: pointer;
   }
   ::selection {
-    background: #bb371e22;
+    background: #E3F2F4;
+    color: #0A4A55;
   }
 }

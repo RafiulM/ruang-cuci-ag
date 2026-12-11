@@ -21,7 +21,7 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--border);
-  --color-ring: var(--primary);
+  --color-ring: var(--ring);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -43,6 +43,7 @@
   --muted: #EAE5DA;
   --muted-foreground: #516175;
   --border: #DDD7C9;
+  --ring: #0F5E6B;
   --destructive: #B4232C;
 
   /* Ruang Cuci Design System Tokens */
@@ -73,6 +74,14 @@
   --color-danger: #B4232C;
   --color-danger-soft: #FDECEC;
   --color-danger-text: #8C1B22;
+  --chart-series-1: #0F5E6B;
+  --chart-series-2: #C85A1E;
+  --chart-series-3: #157A54;
+  --chart-series-4: #4F46E5;
+  --chart-series-5: #A21CAF;
+  --chart-series-6: #B45309;
+  --chart-series-7: #BE123C;
+  --chart-series-8: #0369A1;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -114,17 +123,109 @@
 }
 
 .dark {
-  --background: #162334;
-  --foreground: #FAF9F5;
-  --card: #1F3047;
-  --card-foreground: #FAF9F5;
-  --primary: #6ED4DF;
-  --primary-foreground: #162334;
-  --secondary: #24364E;
-  --muted: #1F3047;
-  --muted-foreground: #C3D1E0;
-  --border: #324A68;
-  --destructive: #ff8a8a;
+  color-scheme: dark;
+  --background: #0E1722;
+  --foreground: #F2EFE8;
+  --card: #1B2A3D;
+  --card-foreground: #F2EFE8;
+  --primary: #147E90;
+  --primary-foreground: #FAF9F5;
+  --secondary: #152130;
+  --muted: #23364D;
+  --muted-foreground: #96AABF;
+  --border: #2A3E57;
+  --ring: #7BE0EB;
+  --destructive: #D94852;
+
+  /* Ruang Cuci Design System Tokens — Dark Mode */
+  --color-bg: #0E1722;
+  --color-surface: #142030;
+  --color-surface-elevated: #1B2A3D;
+  --color-surface-subtle: #23364D;
+  --color-ink: #09111B;
+  --color-ink-soft: #132030;
+  --color-text: #F2EFE8;
+  --color-text-secondary: #C4D1E0;
+  --color-text-muted: #93A8BE;
+  --color-text-inverse: #FAF9F5;
+  --color-text-inverse-muted: #B6C7DA;
+  --color-border-strong: #3D5674;
+  --color-border-inverse: #2B425E;
+  --color-primary-hover: #1891A5;
+  --color-primary-soft: #143642;
+  --color-primary-text: #7BE0EB;
+  --color-primary-inverse: #7BE0EB;
+  --color-accent-warm: #E57A3D;
+  --color-accent-hover: #F08D54;
+  --color-accent-soft: #3D2518;
+  --color-accent-text: #FFB585;
+  --color-success: #2BA572;
+  --color-success-soft: #133829;
+  --color-success-text: #7EE2B3;
+  --color-danger: #D94852;
+  --color-danger-soft: #3D1A20;
+  --color-danger-text: #FF9EA5;
+  --chart-series-1: #4FD1DF;
+  --chart-series-2: #FB923C;
+  --chart-series-3: #34D399;
+  --chart-series-4: #818CF8;
+  --chart-series-5: #E879F9;
+  --chart-series-6: #FBBF24;
+  --chart-series-7: #FB7185;
+  --chart-series-8: #60A5FA;
+}
+
+@media print {
+  .dark {
+    color-scheme: light;
+    --background: #FFFFFF;
+    --foreground: #162334;
+    --card: #FFFFFF;
+    --card-foreground: #162334;
+    --primary: #0F5E6B;
+    --primary-foreground: #FAF9F5;
+    --secondary: #F2EFE8;
+    --muted: #EAE5DA;
+    --muted-foreground: #516175;
+    --border: #DDD7C9;
+    --ring: #0F5E6B;
+    --destructive: #B4232C;
+    --color-bg: #FFFFFF;
+    --color-surface: #F2EFE8;
+    --color-surface-elevated: #FFFFFF;
+    --color-surface-subtle: #EAE5DA;
+    --color-ink: #162334;
+    --color-ink-soft: #1F3047;
+    --color-text: #162334;
+    --color-text-secondary: #3D4E63;
+    --color-text-muted: #516175;
+    --color-text-inverse: #FAF9F5;
+    --color-text-inverse-muted: #C3D1E0;
+    --color-border-strong: #BFB6A4;
+    --color-border-inverse: #324A68;
+    --color-primary-hover: #0A4A55;
+    --color-primary-soft: #E3F2F4;
+    --color-primary-text: #0A4A55;
+    --color-primary-inverse: #6ED4DF;
+    --color-accent-warm: #B84F18;
+    --color-accent-hover: #963E10;
+    --color-accent-soft: #FBECE2;
+    --color-accent-text: #8A370D;
+    --color-success: #156847;
+    --color-success-soft: #E4F4EC;
+    --color-success-text: #105238;
+    --color-danger: #B4232C;
+    --color-danger-soft: #FDECEC;
+    --color-danger-text: #8C1B22;
+    --chart-series-1: #0F5E6B;
+    --chart-series-2: #C85A1E;
+    --chart-series-3: #157A54;
+    --chart-series-4: #4F46E5;
+    --chart-series-5: #A21CAF;
+    --chart-series-6: #B45309;
+    --chart-series-7: #BE123C;
+    --chart-series-8: #0369A1;
+  }
 }
 
 @layer base {
@@ -146,7 +247,7 @@
     cursor: pointer;
   }
   ::selection {
-    background: #E3F2F4;
-    color: #0A4A55;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-text);
   }
 }

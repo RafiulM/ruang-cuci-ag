@@ -57,6 +57,7 @@ test("all staff endpoints reject anonymous requests with 401 and private no-stor
     ["GET", "/api/outlet-settings"],
     ["PATCH", "/api/outlet-settings"],
     ["GET", "/api/dashboard/summary"],
+    ["GET", "/api/dashboard/service-earnings"],
     ["GET", "/api/reports"],
   ];
 
@@ -477,6 +478,71 @@ test("full laundry order lifecycle, invoice payments, public tracking, outlet se
   expect(report.revenueByMethod.transfer).toBeGreaterThanOrEqual(60000);
   expect(report.totalRevenue).toBeGreaterThanOrEqual(60000);
   expect(report.dailyBreakdown.length).toBeGreaterThanOrEqual(1);
+
+  // Dashboard service earnings endpoint validates query params and allocates earnings per service.
+  for (const invalidUrl of [
+    "/api/dashboard/service-earnings?days=10",
+    "/api/dashboard/service-earnings?days=abc",
+    "/api/dashboard/service-earnings?days=7&extra=1",
+  ]) {
+    const badRes = await request.get(invalidUrl);
+    expect(badRes.status(), invalidUrl).toBe(422);
+    expect((await badRes.json()).error.code).toBe("VALIDATION_ERROR");
+  }
+
+  // Add a second order paid 2 days ago to verify multi-day line points.
+  const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+  const twoDaysAgoKey = twoDaysAgo.toISOString().slice(0, 10);
+  const { data: pastOrder } = await (
+    await request.post("/api/orders", {
+      headers,
+      data: {
+        customerId: customer.id,
+        items: [{ serviceId: svcKiloan.id, qty: 2 }],
+        intakeDate: twoDaysAgo.toISOString(),
+      },
+    })
+  ).json();
+  const pastPay = await request.post(
+    `/api/invoices/${pastOrder.invoice.id}/payments`,
+    {
+      headers,
+      data: { method: "tunai", paidAt: twoDaysAgo.toISOString() },
+    },
+  );
+  expect(pastPay.status()).toBe(201);
+
+  const earnings7Res = await request.get(
+    "/api/dashboard/service-earnings?days=7",
+  );
+  expect(earnings7Res.status()).toBe(200);
+  expect(earnings7Res.headers()["cache-control"]).toContain("no-store");
+  const { data: earnings7 } = await earnings7Res.json();
+  expect(earnings7.days).toBe(7);
+  expect(earnings7.dates).toHaveLength(7);
+
+  const kiloanSeries = earnings7.services.find(
+    (s: { serviceId: string }) => s.serviceId === svcKiloan.id,
+  );
+  const bedCoverSeries = earnings7.services.find(
+    (s: { serviceId: string }) => s.serviceId === svcBedCover.id,
+  );
+  expect(kiloanSeries).toBeDefined();
+  expect(bedCoverSeries).toBeDefined();
+  expect(kiloanSeries.totalEarnings).toBe(55000);
+  expect(bedCoverSeries.totalEarnings).toBe(25000);
+  expect(kiloanSeries.daily).toHaveLength(7);
+  expect(
+    kiloanSeries.daily.find(
+      (d: { date: string; amount: number }) => d.date === twoDaysAgoKey,
+    )?.amount,
+  ).toBe(20000);
+
+  const earnings30Res = await request.get(
+    "/api/dashboard/service-earnings?days=30",
+  );
+  expect(earnings30Res.status()).toBe(200);
+  expect((await earnings30Res.json()).data.dates).toHaveLength(30);
 
   // Cancelled order cannot accept payments.
   const { data: toCancel } = await (

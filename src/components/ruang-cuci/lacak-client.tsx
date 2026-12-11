@@ -29,6 +29,7 @@ import {
   OrderStatusBadge,
   PaymentStatusBadge,
 } from "@/components/ruang-cuci/status-badges";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface PublicTrackedOrder {
   orderCode: string;
@@ -187,6 +188,7 @@ export function LacakClient({ initialCode = "" }: { initialCode?: string }) {
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle variant="icon" />
             <Link
               href="/"
               className="rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
@@ -326,7 +328,7 @@ export function LacakClient({ initialCode = "" }: { initialCode?: string }) {
             >
               <Ticket
                 className="size-8"
-                style={{ color: "var(--color-primary)" }}
+                style={{ color: "var(--color-primary-text)" }}
                 aria-hidden="true"
               />
               <h2
@@ -504,7 +506,7 @@ export function LacakClient({ initialCode = "" }: { initialCode?: string }) {
                                 {reached ? (
                                   <CheckCircle2
                                     className="size-3.5"
-                                    style={{ color: "var(--color-primary)" }}
+                                    style={{ color: "var(--color-primary-text)" }}
                                     aria-hidden="true"
                                   />
                                 ) : null}
@@ -671,7 +673,7 @@ export function LacakClient({ initialCode = "" }: { initialCode?: string }) {
                   <div className="flex items-center gap-2">
                     <Store
                       className="size-4"
-                      style={{ color: "var(--color-primary)" }}
+                      style={{ color: "var(--color-primary-text)" }}
                       aria-hidden="true"
                     />
                     <span className="text-sm font-semibold">
@@ -690,7 +692,7 @@ export function LacakClient({ initialCode = "" }: { initialCode?: string }) {
                     <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
                       <Phone
                         className="size-3.5"
-                        style={{ color: "var(--color-primary)" }}
+                        style={{ color: "var(--color-primary-text)" }}
                         aria-hidden="true"
                       />
                       <span>{tracked.outlet.phone}</span>

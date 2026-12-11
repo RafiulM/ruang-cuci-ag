@@ -1084,7 +1084,7 @@ export function PesananDetailClient({
           e.preventDefault();
           setCancelDialogOpen(false);
         }}
-        className="m-auto w-[min(440px,calc(100vw-2rem))] rounded-2xl border p-0 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-xs"
+        className="m-auto w-[min(440px,calc(100vw-2rem))] rounded-2xl border p-0 shadow-2xl backdrop:bg-slate-900/50 dark:backdrop:bg-black/70 backdrop:backdrop-blur-xs"
         style={{
           backgroundColor: "var(--color-surface-elevated)",
           borderColor: "var(--color-border)",

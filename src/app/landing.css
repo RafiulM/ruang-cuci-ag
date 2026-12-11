@@ -90,7 +90,7 @@
 }
 
 .rc-landing-root .rc-nav-link:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .rc-landing-root .rc-header-actions {
@@ -779,7 +779,21 @@
 }
 
 .rc-landing-root .rc-footer-link:hover {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.dark .rc-landing-root .rc-hero-section {
+  background-image: radial-gradient(
+    ellipse 64% 58% at 78% 36%,
+    color-mix(in srgb, var(--color-primary-text) 10%, transparent),
+    color-mix(in srgb, var(--color-bg) 0%, transparent) 72%
+  );
+}
+
+.dark .rc-landing-root .rc-invoice-sheet {
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .rc-landing-root .rc-tabular {

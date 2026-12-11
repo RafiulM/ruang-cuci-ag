@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { RuangCuciBrandMark } from "@/components/ruang-cuci/brand-mark";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function LoginClient() {
   const router = useRouter();
@@ -97,18 +98,21 @@ export function LoginClient() {
             </span>
           </Link>
 
-          <Link
-            href="/lacak"
-            className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors hover:bg-secondary"
-            style={{
-              backgroundColor: "var(--color-surface-elevated)",
-              borderColor: "var(--color-border-strong)",
-              color: "var(--color-text)",
-            }}
-          >
-            <Search className="size-4" aria-hidden="true" />
-            <span>Lacak Pesanan</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle variant="icon" />
+            <Link
+              href="/lacak"
+              className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors hover:bg-secondary"
+              style={{
+                backgroundColor: "var(--color-surface-elevated)",
+                borderColor: "var(--color-border-strong)",
+                color: "var(--color-text)",
+              }}
+            >
+              <Search className="size-4" aria-hidden="true" />
+              <span>Lacak Pesanan</span>
+            </Link>
+          </div>
         </div>
       </header>
 

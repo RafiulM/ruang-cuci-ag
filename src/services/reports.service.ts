@@ -1,13 +1,36 @@
 import "server-only";
-import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
+import { and, eq, gt, gte, lte, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { orders, payments } from "@/db/schema";
+import { invoices, orderItems, orders, payments, services } from "@/db/schema";
 import {
   ACTIVE_ORDER_STATUSES,
   ORDER_STATUSES,
   type OrderStatus,
 } from "@/lib/laundry";
-import type { ReportQueryInput } from "@/validators/reports";
+import type {
+  ReportQueryInput,
+  ServiceEarningsQueryInput,
+} from "@/validators/reports";
+
+export interface ServiceEarningsSeries {
+  serviceId: string;
+  serviceName: string;
+  unit: string;
+  totalEarnings: number;
+  daily: Array<{
+    date: string;
+    amount: number;
+  }>;
+}
+
+export interface DashboardServiceEarningsData {
+  days: number;
+  from: string;
+  to: string;
+  dates: string[];
+  totalEarnings: number;
+  services: ServiceEarningsSeries[];
+}
 
 export async function getDashboardSummary() {
   const startOfToday = new Date();
@@ -180,5 +203,133 @@ export async function getPeriodReport({ from, to }: ReportQueryInput) {
     totalRevenue,
     revenueByMethod,
     dailyBreakdown,
+  };
+}
+
+function formatUtcDateKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+export async function getDashboardServiceEarnings({
+  days,
+}: ServiceEarningsQueryInput): Promise<DashboardServiceEarningsData> {
+  const now = new Date();
+  const endUtc = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+      23,
+      59,
+      59,
+      999,
+    ),
+  );
+  const startUtc = new Date(
+    Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate() - (days - 1),
+      0,
+      0,
+      0,
+      0,
+    ),
+  );
+
+  const dates: string[] = [];
+  for (let offset = 0; offset < days; offset += 1) {
+    const day = new Date(
+      Date.UTC(
+        startUtc.getUTCFullYear(),
+        startUtc.getUTCMonth(),
+        startUtc.getUTCDate() + offset,
+      ),
+    );
+    dates.push(formatUtcDateKey(day));
+  }
+
+  const dayBucket = sql`date_trunc('day', ${payments.paidAt} at time zone 'UTC')`;
+
+  const rows = await db
+    .select({
+      date: sql<string>`to_char(${dayBucket}, 'YYYY-MM-DD')`,
+      serviceId: services.id,
+      serviceName: services.name,
+      unit: services.unit,
+      amount: sql<number>`coalesce(round(sum((${payments.amount}::numeric * ${orderItems.subtotal}::numeric) / ${orders.totalAmount}::numeric)), 0)::int`,
+    })
+    .from(payments)
+    .innerJoin(invoices, eq(invoices.id, payments.invoiceId))
+    .innerJoin(orders, eq(orders.id, invoices.orderId))
+    .innerJoin(orderItems, eq(orderItems.orderId, orders.id))
+    .innerJoin(services, eq(services.id, orderItems.serviceId))
+    .where(
+      and(
+        gte(payments.paidAt, startUtc),
+        lte(payments.paidAt, endUtc),
+        ne(orders.status, "dibatalkan"),
+        gt(orders.totalAmount, 0),
+      ),
+    )
+    .groupBy(dayBucket, services.id, services.name, services.unit);
+
+  const seriesMap = new Map<
+    string,
+    {
+      serviceId: string;
+      serviceName: string;
+      unit: string;
+      byDate: Map<string, number>;
+      totalEarnings: number;
+    }
+  >();
+
+  for (const row of rows) {
+    if (row.amount <= 0) continue;
+    let entry = seriesMap.get(row.serviceId);
+    if (!entry) {
+      entry = {
+        serviceId: row.serviceId,
+        serviceName: row.serviceName,
+        unit: row.unit,
+        byDate: new Map(),
+        totalEarnings: 0,
+      };
+      seriesMap.set(row.serviceId, entry);
+    }
+    entry.byDate.set(row.date, (entry.byDate.get(row.date) ?? 0) + row.amount);
+    entry.totalEarnings += row.amount;
+  }
+
+  const serviceSeries: ServiceEarningsSeries[] = [...seriesMap.values()]
+    .sort(
+      (a, b) =>
+        b.totalEarnings - a.totalEarnings ||
+        a.serviceName.localeCompare(b.serviceName, "id-ID"),
+    )
+    .map((entry) => ({
+      serviceId: entry.serviceId,
+      serviceName: entry.serviceName,
+      unit: entry.unit,
+      totalEarnings: entry.totalEarnings,
+      daily: dates.map((date) => ({
+        date,
+        amount: entry.byDate.get(date) ?? 0,
+      })),
+    }));
+
+  const totalEarnings = serviceSeries.reduce(
+    (sum, item) => sum + item.totalEarnings,
+    0,
+  );
+
+  return {
+    days,
+    from: dates[0],
+    to: dates[dates.length - 1],
+    dates,
+    totalEarnings,
+    services: serviceSeries,
   };
 }

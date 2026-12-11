@@ -106,9 +106,47 @@ test("staff UI workflow: login, service, intake order, dashboard advance, invoic
   await page.getByRole("button", { name: /Tandai Lunas/ }).click();
   await expect(page.getByRole("status")).toContainText("ditandai Lunas");
 
-  // Verify dashboard shows updated order & mobile layout fits cleanly
+  // Verify dashboard shows updated order & multi-line service earnings chart
   await page.goto("/dashboard");
   await expect(page.getByText(orderCodeText).first()).toBeVisible();
+  const earningsSection = page.getByRole("region", {
+    name: "Grafik pendapatan per layanan",
+  });
+  await expect(
+    earningsSection.getByRole("heading", { name: "Pendapatan per Layanan" }),
+  ).toBeVisible();
+  await expect(
+    earningsSection.locator('[data-service-line="Cuci Kering Setrika UI"]'),
+  ).toBeVisible();
+
+  // Switch chart timeframe to 14 Hari and toggle legend visibility
+  await earningsSection.getByRole("button", { name: "14 Hari" }).click();
+  await expect(
+    earningsSection.getByRole("button", { name: "14 Hari" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(earningsSection).toContainText("14 hari terakhir");
+
+  const legendGroup = earningsSection.getByRole("group", {
+    name: "Filter garis layanan",
+  });
+  const serviceLegendBtn = legendGroup.getByRole("button", {
+    name: /Cuci Kering Setrika UI/,
+  });
+  await serviceLegendBtn.click();
+  await expect(serviceLegendBtn).toHaveAttribute("aria-pressed", "false");
+  await legendGroup
+    .getByRole("button", { name: "Tampilkan Semua", exact: true })
+    .click();
+  await expect(serviceLegendBtn).toHaveAttribute("aria-pressed", "true");
+
+  // Ensure dashboard chart & layout do not overflow on narrow mobile screen
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   // Visit /pelanggan and /laporan
   await page.goto("/pelanggan");

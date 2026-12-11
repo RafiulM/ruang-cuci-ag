@@ -21,6 +21,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { RuangCuciBrandMark } from "@/components/ruang-cuci/brand-mark";
 import { getInitials } from "@/components/ruang-cuci/formatters";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface StaffShellProps {
   children: React.ReactNode;
@@ -273,6 +274,8 @@ export function StaffShell({
           className="flex flex-col gap-3 border-t pt-4"
           style={{ borderColor: "var(--color-border)" }}
         >
+          <ThemeToggle variant="row" />
+
           <Link
             href="/lacak"
             className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -375,6 +378,7 @@ export function StaffShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle variant="icon" className="size-10" />
             <Link
               href="/cucian-baru"
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold"
@@ -419,36 +423,39 @@ export function StaffShell({
           >
             {renderNav(() => setMobileMenuOpen(false))}
             <div
-              className="flex items-center justify-between gap-3 border-t pt-3"
+              className="flex flex-col gap-3 border-t pt-3"
               style={{ borderColor: "var(--color-border)" }}
             >
-              <Link
-                href="/lacak"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex flex-1 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"
-                style={{
-                  backgroundColor: "var(--color-surface-elevated)",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-text-secondary)",
-                }}
-              >
-                <span>Halaman Lacak Pelanggan</span>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                aria-label="Keluar dari akun staff"
-                className="inline-flex size-9 items-center justify-center rounded-lg border"
-                style={{
-                  backgroundColor: "var(--color-surface-elevated)",
-                  borderColor: "var(--color-border)",
-                  color: "var(--color-text-secondary)",
-                }}
-              >
-                <LogOut className="size-4" aria-hidden="true" />
-              </button>
+              <ThemeToggle variant="row" />
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  href="/lacak"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex flex-1 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"
+                  style={{
+                    backgroundColor: "var(--color-surface-elevated)",
+                    borderColor: "var(--color-border)",
+                    color: "var(--color-text-secondary)",
+                  }}
+                >
+                  <span>Halaman Lacak Pelanggan</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  aria-label="Keluar dari akun staff"
+                  className="inline-flex size-9 items-center justify-center rounded-lg border"
+                  style={{
+                    backgroundColor: "var(--color-surface-elevated)",
+                    borderColor: "var(--color-border)",
+                    color: "var(--color-text-secondary)",
+                  }}
+                >
+                  <LogOut className="size-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         ) : null}

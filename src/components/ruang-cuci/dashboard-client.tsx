@@ -41,6 +41,11 @@ import {
   OrderStatusBadge,
   PaymentStatusBadge,
 } from "@/components/ruang-cuci/status-badges";
+import {
+  ServiceEarningsChart,
+  type ServiceEarningsChartData,
+  type ServiceEarningsRangeDays,
+} from "@/components/ruang-cuci/service-earnings-chart";
 
 export interface DashboardSummaryData {
   statusCounts: Record<OrderStatus, number>;
@@ -110,15 +115,23 @@ function summarizeItems(items: DashboardOrderRow["items"]) {
 export function DashboardClient({
   initialSummary,
   initialOrders,
+  initialServiceEarnings,
   outletName,
 }: {
   initialSummary: DashboardSummaryData;
   initialOrders: DashboardOrderRow[];
+  initialServiceEarnings: ServiceEarningsChartData;
   outletName: string;
 }) {
   const router = useRouter();
   const [summary, setSummary] = useState<DashboardSummaryData>(initialSummary);
   const [orders, setOrders] = useState<DashboardOrderRow[]>(initialOrders);
+  const [serviceEarnings, setServiceEarnings] =
+    useState<ServiceEarningsChartData>(initialServiceEarnings);
+  const [earningsDays, setEarningsDays] =
+    useState<ServiceEarningsRangeDays>(7);
+  const [earningsLoading, setEarningsLoading] = useState(false);
+  const [earningsError, setEarningsError] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("aktif");
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("semua");
   const [searchQuery, setSearchQuery] = useState("");
@@ -149,6 +162,38 @@ export function DashboardClient({
       dialog.close();
     }
   }, [payingOrder]);
+
+  const fetchServiceEarnings = useCallback(
+    async (nextDays: ServiceEarningsRangeDays) => {
+      setEarningsLoading(true);
+      setEarningsError("");
+      try {
+        const res = await fetch(
+          `/api/dashboard/service-earnings?days=${nextDays}`,
+          { cache: "no-store" },
+        );
+        if (!res.ok) {
+          throw new Error("Gagal memuat grafik pendapatan layanan.");
+        }
+        const json = await res.json();
+        setServiceEarnings(json.data as ServiceEarningsChartData);
+      } catch (err) {
+        setEarningsError(
+          err instanceof Error
+            ? err.message
+            : "Gagal memuat grafik pendapatan layanan.",
+        );
+      } finally {
+        setEarningsLoading(false);
+      }
+    },
+    [],
+  );
+
+  function handleEarningsDaysChange(nextDays: ServiceEarningsRangeDays) {
+    setEarningsDays(nextDays);
+    void fetchServiceEarnings(nextDays);
+  }
 
   const fetchDashboardData = useCallback(
     async (
@@ -292,7 +337,10 @@ export function DashboardClient({
         `${payingOrder.invoice.invoiceNumber} ditandai Lunas (${methodLabel})${pickedUpNote}.`,
       );
       setPayingOrder(null);
-      await fetchDashboardData(statusFilter, paymentFilter, searchQuery);
+      await Promise.all([
+        fetchDashboardData(statusFilter, paymentFilter, searchQuery),
+        fetchServiceEarnings(earningsDays),
+      ]);
       router.refresh();
     } catch (err) {
       setPayError(
@@ -392,7 +440,7 @@ export function DashboardClient({
             </span>
             <WashingMachine
               className="size-4"
-              style={{ color: "var(--color-primary)" }}
+              style={{ color: "var(--color-primary-text)" }}
               aria-hidden="true"
             />
           </div>
@@ -526,7 +574,7 @@ export function DashboardClient({
             </span>
             <CalendarCheck2
               className="size-4"
-              style={{ color: "var(--color-primary)" }}
+              style={{ color: "var(--color-primary-text)" }}
               aria-hidden="true"
             />
           </div>
@@ -544,6 +592,16 @@ export function DashboardClient({
           </span>
         </div>
       </section>
+
+      {/* MULTI-LINE SERVICE EARNINGS CHART */}
+      <ServiceEarningsChart
+        data={serviceEarnings}
+        days={earningsDays}
+        onDaysChange={handleEarningsDaysChange}
+        loading={earningsLoading}
+        error={earningsError}
+        onRetry={() => void fetchServiceEarnings(earningsDays)}
+      />
 
       {/* FEEDBACK / ERROR BANNERS */}
       {feedback ? (
@@ -1133,7 +1191,7 @@ export function DashboardClient({
             setPayingOrder(null);
           }
         }}
-        className="m-auto w-[min(460px,calc(100vw-2rem))] rounded-2xl border p-0 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-xs"
+        className="m-auto w-[min(460px,calc(100vw-2rem))] rounded-2xl border p-0 shadow-2xl backdrop:bg-slate-900/50 dark:backdrop:bg-black/70 backdrop:backdrop-blur-xs"
         style={{
           backgroundColor: "var(--color-surface-elevated)",
           borderColor: "var(--color-border)",

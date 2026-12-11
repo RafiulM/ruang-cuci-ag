@@ -616,7 +616,7 @@ export function CucianBaruClient({
                             {isSelected ? (
                               <CheckCircle2
                                 className="size-4 shrink-0"
-                                style={{ color: "var(--color-primary)" }}
+                                style={{ color: "var(--color-primary-text)" }}
                                 aria-hidden="true"
                               />
                             ) : null}
@@ -1363,7 +1363,7 @@ export function CucianBaruClient({
           e.preventDefault();
           setCreatedOrder(null);
         }}
-        className="m-auto w-[min(500px,calc(100vw-2rem))] rounded-2xl border p-0 shadow-2xl backdrop:bg-slate-900/50 backdrop:backdrop-blur-xs"
+        className="m-auto w-[min(500px,calc(100vw-2rem))] rounded-2xl border p-0 shadow-2xl backdrop:bg-slate-900/50 dark:backdrop:bg-black/70 backdrop:backdrop-blur-xs"
         style={{
           backgroundColor: "var(--color-surface-elevated)",
           borderColor: "var(--color-border)",

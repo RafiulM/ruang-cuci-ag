@@ -30,6 +30,7 @@ import {
   XCircle,
 } from "lucide-react";
 import "@/app/landing.css";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type SceneId = "intake" | "status" | "invoice" | "track";
 type PayMode = "belum_lunas" | "lunas_tunai" | "lunas_transfer";
@@ -418,7 +419,7 @@ function ScaleLeftSvg() {
           height="18"
           rx="4"
           fill="var(--color-border-strong)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
         />
         <rect
@@ -428,7 +429,7 @@ function ScaleLeftSvg() {
           height="12"
           rx="6"
           fill="var(--color-surface-elevated)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.4"
         />
       </g>
@@ -441,7 +442,7 @@ function ScaleLeftSvg() {
           height="28"
           rx="9"
           fill="var(--color-primary-soft)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.3"
         />
         <line
@@ -461,12 +462,12 @@ function ScaleLeftSvg() {
           height="26"
           rx="9"
           fill="var(--color-surface-elevated)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.3"
         />
         <path
           d="M 114 118 L 132 130 L 150 118"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.1"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -479,7 +480,7 @@ function ScaleLeftSvg() {
           height="24"
           rx="8"
           fill="var(--color-accent-soft)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.3"
         />
         <line
@@ -494,7 +495,7 @@ function ScaleLeftSvg() {
 
         <path
           d="M 174 108 L 188 116"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="1.8"
           strokeLinecap="round"
         />
@@ -506,7 +507,7 @@ function ScaleLeftSvg() {
           rx="4.5"
           transform="rotate(-10 184 114)"
           fill="var(--color-accent-warm)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2"
         />
         <circle cx="194" cy="121" r="2.2" fill="var(--color-surface-elevated)" />
@@ -515,13 +516,13 @@ function ScaleLeftSvg() {
       <path
         d="M 62 284 L 76 204 Q 80 194 92 194 L 172 194 Q 184 194 188 204 L 202 284 Q 204 292 195 292 L 69 292 Q 60 292 62 284 Z"
         fill="var(--color-surface-elevated)"
-        stroke="var(--color-ink)"
+        stroke="var(--color-text)"
         strokeWidth="2.4"
         strokeLinejoin="round"
       />
       <rect x="76" y="278" width="112" height="7" rx="3.5" fill="var(--color-surface)" />
 
-      <circle cx="132" cy="244" r="32" fill="var(--color-bg)" stroke="var(--color-ink)" strokeWidth="2.3" />
+      <circle cx="132" cy="244" r="32" fill="var(--color-bg)" stroke="var(--color-text)" strokeWidth="2.3" />
       <path
         d="M 108 244 A 24 24 0 0 1 156 244"
         stroke="var(--color-border-strong)"
@@ -545,7 +546,7 @@ function ScaleLeftSvg() {
           strokeLinecap="round"
         />
       </g>
-      <circle cx="132" cy="244" r="4.8" fill="var(--color-ink)" />
+      <circle cx="132" cy="244" r="4.8" fill="var(--color-text)" />
       <circle cx="132" cy="244" r="2" fill="var(--color-surface-elevated)" />
     </g>
   );
@@ -589,10 +590,10 @@ function WasherLeftSvg({ drumClipId }: { drumClipId: string }) {
         height="198"
         rx="18"
         fill="var(--color-surface-elevated)"
-        stroke="var(--color-ink)"
+        stroke="var(--color-text)"
         strokeWidth="2.4"
       />
-      <line x1="56" y1="132" x2="208" y2="132" stroke="var(--color-ink)" strokeWidth="2.2" />
+      <line x1="56" y1="132" x2="208" y2="132" stroke="var(--color-text)" strokeWidth="2.2" />
       <rect
         x="70"
         y="104"
@@ -600,17 +601,17 @@ function WasherLeftSvg({ drumClipId }: { drumClipId: string }) {
         height="16"
         rx="5"
         fill="var(--color-surface)"
-        stroke="var(--color-ink)"
+        stroke="var(--color-text)"
         strokeWidth="1.9"
       />
-      <line x1="82" y1="112" x2="104" y2="112" stroke="var(--color-ink)" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="82" y1="112" x2="104" y2="112" stroke="var(--color-text)" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="134" cy="112" r="4" fill="var(--color-primary)" />
       <circle cx="148" cy="112" r="4" fill="var(--color-success)" />
-      <circle cx="182" cy="112" r="10" fill="var(--color-surface)" stroke="var(--color-ink)" strokeWidth="2.1" />
+      <circle cx="182" cy="112" r="10" fill="var(--color-surface)" stroke="var(--color-text)" strokeWidth="2.1" />
       <line x1="182" y1="112" x2="188" y2="106" stroke="var(--color-primary)" strokeWidth="2.2" strokeLinecap="round" />
 
-      <circle cx="132" cy="208" r="56" fill="var(--color-surface)" stroke="var(--color-ink)" strokeWidth="2.4" />
-      <circle cx="132" cy="208" r="42" fill="var(--color-bg)" stroke="var(--color-ink)" strokeWidth="2.1" />
+      <circle cx="132" cy="208" r="56" fill="var(--color-surface)" stroke="var(--color-text)" strokeWidth="2.4" />
+      <circle cx="132" cy="208" r="42" fill="var(--color-bg)" stroke="var(--color-text)" strokeWidth="2.1" />
 
       <g clipPath={`url(#${drumClipId})`}>
         <path
@@ -657,7 +658,7 @@ function WasherLeftSvg({ drumClipId }: { drumClipId: string }) {
           strokeLinecap="round"
         />
       </g>
-      <rect x="176" y="198" width="7" height="20" rx="3.5" fill="var(--color-ink)" />
+      <rect x="176" y="198" width="7" height="20" rx="3.5" fill="var(--color-text)" />
     </g>
   );
 }
@@ -665,7 +666,7 @@ function WasherLeftSvg({ drumClipId }: { drumClipId: string }) {
 function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
   return (
     <g>
-      <rect x="34" y="68" width="176" height="54" rx="14" fill="var(--color-ink)" />
+      <rect x="34" y="68" width="176" height="54" rx="14" fill="var(--color-ink)" stroke="var(--color-border-inverse)" strokeWidth="1.4" />
       <rect x="48" y="79" width="96" height="8" rx="4" fill="var(--color-ink-soft)" />
       <circle cx="178" cy="83" r="4.5" fill="var(--color-primary-inverse)" />
       <circle cx="192" cy="83" r="4.5" fill="var(--color-success)" />
@@ -676,7 +677,7 @@ function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
           <path
             d="M 68 104 L 176 104 L 176 266 L 166 259 L 156 266 L 146 259 L 136 266 L 126 259 L 116 266 L 106 259 L 96 266 L 86 259 L 76 266 L 68 260 Z"
             fill="var(--color-surface-elevated)"
-            stroke="var(--color-ink)"
+            stroke="var(--color-text)"
             strokeWidth="2.3"
             strokeLinejoin="round"
           />
@@ -687,7 +688,7 @@ function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
             strokeWidth="1.8"
             strokeLinecap="round"
           />
-          <rect x="106" y="124" width="54" height="6" rx="3" fill="var(--color-ink)" />
+          <rect x="106" y="124" width="54" height="6" rx="3" fill="var(--color-text)" />
           <rect x="106" y="134" width="38" height="4.5" rx="2" fill="var(--color-border-strong)" />
 
           <line
@@ -700,7 +701,7 @@ function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
             strokeDasharray="3.5 3.5"
           />
           <rect x="82" y="164" width="48" height="5" rx="2.5" fill="var(--color-text-secondary)" />
-          <rect x="138" y="164" width="24" height="5" rx="2.5" fill="var(--color-ink)" />
+          <rect x="138" y="164" width="24" height="5" rx="2.5" fill="var(--color-text)" />
           <rect x="82" y="178" width="38" height="5" rx="2.5" fill="var(--color-border-strong)" />
           <rect x="142" y="178" width="20" height="5" rx="2.5" fill="var(--color-border-strong)" />
 
@@ -749,13 +750,13 @@ function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
           cy="176"
           r="12"
           fill="var(--color-accent-soft)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
         />
         <path
           d="M 210 187 L 207 208 L 225 208 L 222 187 Z"
           fill="var(--color-accent-soft)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
@@ -766,7 +767,7 @@ function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
           height="13"
           rx="5"
           fill="var(--color-accent-warm)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
         />
         <rect
@@ -776,7 +777,7 @@ function ReceiptLeftSvg({ paperClipId }: { paperClipId: string }) {
           height="7"
           rx="3"
           fill="var(--color-success)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="1.9"
         />
       </g>
@@ -812,7 +813,7 @@ function BundleLeftSvg() {
           height="120"
           rx="18"
           fill="var(--color-surface-elevated)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.4"
         />
         <rect x="72" y="168" width="120" height="96" rx="12" fill="var(--color-primary-soft)" />
@@ -822,7 +823,7 @@ function BundleLeftSvg() {
           width="20"
           height="120"
           fill="var(--color-primary)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
         />
         <rect
@@ -831,20 +832,20 @@ function BundleLeftSvg() {
           width="144"
           height="20"
           fill="var(--color-primary)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
         />
         <path
           d="M 132 156 C 108 132 92 144 110 156 Z"
           fill="var(--color-primary-inverse)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
         <path
           d="M 132 156 C 156 132 172 144 154 156 Z"
           fill="var(--color-primary-inverse)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
           strokeLinejoin="round"
         />
@@ -857,7 +858,7 @@ function BundleLeftSvg() {
           rx="6"
           transform="rotate(8 174 186)"
           fill="var(--color-accent-soft)"
-          stroke="var(--color-ink)"
+          stroke="var(--color-text)"
           strokeWidth="2.2"
         />
         <circle cx="189" cy="196" r="2.8" fill="var(--color-accent-warm)" />
@@ -888,7 +889,7 @@ function PhoneIntakeUi() {
   return (
     <g className="rc-svg-phone-screen-enter">
       <circle cx="360" cy="64" r="4" fill="var(--color-primary)" />
-      <text x="370" y="68" fill="var(--color-ink)" fontFamily="var(--font-sans)" fontSize="10.5" fontWeight="700">
+      <text x="370" y="68" fill="var(--color-text)" fontFamily="var(--font-sans)" fontSize="10.5" fontWeight="700">
         Cucian Baru
       </text>
       <line x1="352" y1="78" x2="478" y2="78" stroke="var(--color-border)" strokeWidth="1" />
@@ -905,7 +906,7 @@ function PhoneIntakeUi() {
       <text x="362" y="144" fill="var(--color-text-muted)" fontFamily="var(--font-sans)" fontSize="8" fontWeight="600">
         Berat Cucian
       </text>
-      <text x="362" y="166" fill="var(--color-ink)" fontFamily="var(--font-mono)" fontSize="15" fontWeight="700">
+      <text x="362" y="166" fill="var(--color-text)" fontFamily="var(--font-mono)" fontSize="15" fontWeight="700">
         3,5 kg
       </text>
       <rect x="424" y="157" width="42" height="6" rx="3" fill="var(--color-border)" />
@@ -930,7 +931,7 @@ function PhoneIntakeUi() {
 function PhoneStatusUi() {
   return (
     <g className="rc-svg-phone-screen-enter">
-      <text x="354" y="66" fill="var(--color-ink)" fontFamily="var(--font-mono)" fontSize="9.5" fontWeight="700">
+      <text x="354" y="66" fill="var(--color-text)" fontFamily="var(--font-mono)" fontSize="9.5" fontWeight="700">
         LDY-240612-001
       </text>
       <text x="354" y="78" fill="var(--color-text-muted)" fontFamily="var(--font-sans)" fontSize="8">
@@ -983,7 +984,7 @@ function PhoneStatusUi() {
 function PhoneInvoiceUi() {
   return (
     <g className="rc-svg-phone-screen-enter">
-      <text x="354" y="66" fill="var(--color-ink)" fontFamily="var(--font-sans)" fontSize="10" fontWeight="700">
+      <text x="354" y="66" fill="var(--color-text)" fontFamily="var(--font-sans)" fontSize="10" fontWeight="700">
         Invoice Otomatis
       </text>
       <text x="354" y="78" fill="var(--color-primary-text)" fontFamily="var(--font-mono)" fontSize="8.5" fontWeight="700">
@@ -994,7 +995,7 @@ function PhoneInvoiceUi() {
       <text x="354" y="104" fill="var(--color-text-muted)" fontFamily="var(--font-sans)" fontSize="8">
         Cuci Kering Setrika (3,5 kg)
       </text>
-      <text x="354" y="124" fill="var(--color-ink)" fontFamily="var(--font-mono)" fontSize="16" fontWeight="700">
+      <text x="354" y="124" fill="var(--color-text)" fontFamily="var(--font-mono)" fontSize="16" fontWeight="700">
         Rp 28.000
       </text>
       <line x1="354" y1="136" x2="476" y2="136" stroke="var(--color-border-strong)" strokeWidth="1.2" strokeDasharray="3.5 3.5" />
@@ -1012,7 +1013,7 @@ function PhoneInvoiceUi() {
       </g>
 
       <rect x="354" y="222" width="122" height="32" rx="8" fill="var(--color-surface)" stroke="var(--color-border-strong)" strokeWidth="1.2" />
-      <text x="415" y="242" textAnchor="middle" fill="var(--color-ink)" fontFamily="var(--font-sans)" fontSize="9" fontWeight="600">
+      <text x="415" y="242" textAnchor="middle" fill="var(--color-text)" fontFamily="var(--font-sans)" fontSize="9" fontWeight="600">
         Cetak / PDF
       </text>
     </g>
@@ -1038,7 +1039,7 @@ function PhoneTrackUi() {
         strokeLinejoin="round"
       />
 
-      <text x="415" y="152" textAnchor="middle" fill="var(--color-ink)" fontFamily="var(--font-sans)" fontSize="12" fontWeight="700">
+      <text x="415" y="152" textAnchor="middle" fill="var(--color-text)" fontFamily="var(--font-sans)" fontSize="12" fontWeight="700">
         Siap Diambil
       </text>
       <text x="415" y="166" textAnchor="middle" fill="var(--color-text-muted)" fontFamily="var(--font-sans)" fontSize="8.5">
@@ -1055,7 +1056,7 @@ function PhoneTrackUi() {
       <text x="364" y="214" fill="var(--color-text-muted)" fontFamily="var(--font-sans)" fontSize="8">
         Total Tagihan
       </text>
-      <text x="364" y="232" fill="var(--color-ink)" fontFamily="var(--font-mono)" fontSize="12.5" fontWeight="700">
+      <text x="364" y="232" fill="var(--color-text)" fontFamily="var(--font-mono)" fontSize="12.5" fontWeight="700">
         Rp 28.000
       </text>
       <rect x="364" y="239" width="66" height="15" rx="7.5" fill="var(--color-accent-soft)" />
@@ -1154,7 +1155,7 @@ function HeroMotionGraphic({
               {sceneId === "track" ? <BundleLeftSvg /> : null}
             </g>
 
-            <rect x="334" y="26" width="162" height="280" rx="26" fill="var(--color-ink)" />
+            <rect x="334" y="26" width="162" height="280" rx="26" fill="var(--color-ink)" stroke="var(--color-border-inverse)" strokeWidth="1.5" />
             <rect
               x="344"
               y="44"
@@ -1384,6 +1385,7 @@ export function LandingPage({
           </nav>
 
           <div className="rc-header-actions" data-node-id="landing.header-actions">
+            <ThemeToggle variant="icon" className="size-10" />
             <Link href="/lacak" className="rc-btn rc-btn-secondary" data-action="open-customer-tracker">
               <Search size={15} aria-hidden="true" />
               Lacak Cucian
@@ -1433,6 +1435,9 @@ export function LandingPage({
             <a href="#area-staff" className="rc-nav-link" onClick={() => setMobileMenuOpen(false)}>
               Untuk Outlet
             </a>
+          </div>
+          <div style={{ marginBottom: "var(--space-3)" }}>
+            <ThemeToggle variant="row" />
           </div>
           <div
             style={{
@@ -2827,7 +2832,7 @@ export function LandingPage({
                     borderBottom: "1px solid var(--color-border)",
                   }}
                 >
-                  <LayoutList size={20} aria-hidden="true" style={{ color: "var(--color-primary)", flexShrink: 0, marginTop: "var(--space-1)" }} />
+                  <LayoutList size={20} aria-hidden="true" style={{ color: "var(--color-primary-text)", flexShrink: 0, marginTop: "var(--space-1)" }} />
                   <div>
                     <h3
                       style={{
@@ -2859,7 +2864,7 @@ export function LandingPage({
                     borderBottom: "1px solid var(--color-border)",
                   }}
                 >
-                  <Users size={20} aria-hidden="true" style={{ color: "var(--color-primary)", flexShrink: 0, marginTop: "var(--space-1)" }} />
+                  <Users size={20} aria-hidden="true" style={{ color: "var(--color-primary-text)", flexShrink: 0, marginTop: "var(--space-1)" }} />
                   <div>
                     <h3
                       style={{
@@ -2891,7 +2896,7 @@ export function LandingPage({
                     borderBottom: "1px solid var(--color-border)",
                   }}
                 >
-                  <Wallet size={20} aria-hidden="true" style={{ color: "var(--color-primary)", flexShrink: 0, marginTop: "var(--space-1)" }} />
+                  <Wallet size={20} aria-hidden="true" style={{ color: "var(--color-primary-text)", flexShrink: 0, marginTop: "var(--space-1)" }} />
                   <div>
                     <h3
                       style={{
@@ -2923,7 +2928,7 @@ export function LandingPage({
                     borderBottom: "1px solid var(--color-border)",
                   }}
                 >
-                  <Store size={20} aria-hidden="true" style={{ color: "var(--color-primary)", flexShrink: 0, marginTop: "var(--space-1)" }} />
+                  <Store size={20} aria-hidden="true" style={{ color: "var(--color-primary-text)", flexShrink: 0, marginTop: "var(--space-1)" }} />
                   <div>
                     <h3
                       style={{

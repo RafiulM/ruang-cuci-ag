@@ -408,7 +408,7 @@ export function PengaturanClient({
             <div className="flex items-center gap-2">
               <ShieldCheck
                 className="size-4"
-                style={{ color: "var(--color-primary)" }}
+                style={{ color: "var(--color-primary-text)" }}
                 aria-hidden="true"
               />
               <strong className="text-sm">Akun Staff Aktif</strong>

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { requireSession } from "@/lib/session";
 import { listOrders } from "@/services/orders.service";
 import { getOutletSettings } from "@/services/outlet-settings.service";
-import { getDashboardSummary } from "@/services/reports.service";
+import {
+  getDashboardServiceEarnings,
+  getDashboardSummary,
+} from "@/services/reports.service";
 import {
   DashboardClient,
   type DashboardOrderRow,
@@ -14,11 +17,13 @@ export const metadata: Metadata = { title: "Dashboard Cucian Masuk" };
 
 export default async function DashboardPage() {
   await requireSession();
-  const [summary, initialOrders, outlet] = await Promise.all([
-    getDashboardSummary(),
-    listOrders({ scope: "active", limit: 50, offset: 0 }),
-    getOutletSettings(),
-  ]);
+  const [summary, initialOrders, outlet, initialServiceEarnings] =
+    await Promise.all([
+      getDashboardSummary(),
+      listOrders({ scope: "active", limit: 50, offset: 0 }),
+      getOutletSettings(),
+      getDashboardServiceEarnings({ days: 7 }),
+    ]);
 
   const serializedOrders: DashboardOrderRow[] = initialOrders.data.map(
     (row) => ({
@@ -48,6 +53,7 @@ export default async function DashboardPage() {
     <DashboardClient
       initialSummary={initialSummary}
       initialOrders={serializedOrders}
+      initialServiceEarnings={initialServiceEarnings}
       outletName={outlet.name}
     />
   );

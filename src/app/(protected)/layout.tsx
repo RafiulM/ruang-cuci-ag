@@ -1,5 +1,6 @@
 import { Brand } from "@/components/brand";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { requireSession } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -15,7 +16,10 @@ export default async function ProtectedLayout({
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
           <Brand />
-          <SignOutButton />
+          <div className="flex items-center gap-2">
+            <ThemeToggle variant="icon" />
+            <SignOutButton />
+          </div>
         </div>
       </header>
       <main

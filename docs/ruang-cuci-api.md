@@ -53,7 +53,8 @@ Semua endpoint staff memerlukan cookie sesi Better Auth (`401 UNAUTHORIZED` jika
 
 | Method  | Path                     | Deskripsi                                                                                                                                  |
 | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET`   | `/api/dashboard/summary` | Ringkasan jumlah pesanan per status, total belum lunas, pesanan & pendapatan hari ini                                                      |
-| `GET`   | `/api/reports?from=&to=` | Laporan periode: jumlah pesanan (aktif/selesai/batal), total tagihan, total pendapatan per metode (`tunai`/`transfer`), dan rincian harian |
+| `GET`   | `/api/dashboard/summary`                   | Ringkasan jumlah pesanan per status, total belum lunas, pesanan & pendapatan hari ini                                                      |
+| `GET`   | `/api/dashboard/service-earnings?days=7`   | Tren pendapatan harian per layanan (`days`: `7`, `14`, atau `30`) berdasarkan pembayaran tercatat untuk grafik multi-garis di dashboard    |
+| `GET`   | `/api/reports?from=&to=`                   | Laporan periode: jumlah pesanan (aktif/selesai/batal), total tagihan, total pendapatan per metode (`tunai`/`transfer`), dan rincian harian |
 | `GET`   | `/api/outlet-settings`   | Ambil identitas outlet untuk invoice                                                                                                       |
 | `PATCH` | `/api/outlet-settings`   | Perbarui `name`, `address`, `phone`, dan `invoiceFooter`                                                                                   |
